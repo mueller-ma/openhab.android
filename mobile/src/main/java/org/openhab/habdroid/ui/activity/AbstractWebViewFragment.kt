@@ -260,6 +260,7 @@ abstract class AbstractWebViewFragment :
 
     override fun onDestroyView() {
         super.onDestroyView()
+        webView?.removeCallbacks(showHeldPage)
         webView?.destroy()
         binding = null
     }
