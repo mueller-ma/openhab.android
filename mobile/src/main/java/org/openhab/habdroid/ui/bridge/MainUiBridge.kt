@@ -72,6 +72,7 @@ class MainUiBridge(private val webView: WebView, private val scope: CoroutineSco
     private val shimScript = loadShim(webView.context)
     private var startScript: ScriptHandler? = null
     private var listenerInstalled = false
+    private var installedOrigin: String? = null
     private var replyProxy: JavaScriptReplyProxy? = null
     private var page: PageImpl? = null
     private val pending = mutableMapOf<String, Pending>()
@@ -89,9 +90,18 @@ class MainUiBridge(private val webView: WebView, private val scope: CoroutineSco
      * @return false if the bridge can't be used for this origin.
      */
     fun install(origin: String): Boolean {
+        if (destroyed) {
+            return false
+        }
+        if (listenerInstalled && origin == installedOrigin) {
+            // Replacing the listener while the old page is still up crashes the WebView natively once that page
+            // posts to it, e.g. on a reload after returning to the app.
+            return true
+        }
         if (listenerInstalled) {
             WebViewCompat.removeWebMessageListener(webView, OBJECT_NAME)
             listenerInstalled = false
+            installedOrigin = null
         }
         try {
             WebViewCompat.addWebMessageListener(webView, OBJECT_NAME, setOf(origin)) {
@@ -112,6 +122,7 @@ class MainUiBridge(private val webView: WebView, private val scope: CoroutineSco
             return false
         }
         listenerInstalled = true
+        installedOrigin = origin
         return true
     }
 
