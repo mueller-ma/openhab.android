@@ -176,6 +176,9 @@ class MainUiWebViewFragment :
         }
     }
 
+    // Main UI paints white before its theme loads. Keep the page hidden until it says hello.
+    override fun holdsPageUntilShown() = true
+
     override fun onPageStarted() {
         val bridge = bridge ?: return
         bridge.onPageStarted()
@@ -190,6 +193,7 @@ class MainUiWebViewFragment :
 
     override fun onPageReady(impl: PageImpl, accepted: List<String>) {
         Log.d(TAG, "Main UI bridge ready: $impl, took $accepted")
+        showPage()
         acceptedFeatures = accepted.toSet()
         updateFeatures()
     }
