@@ -19,6 +19,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.os.Parcel
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.Menu
@@ -286,8 +287,17 @@ abstract class AbstractWebViewFragment :
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        webView?.url?.let { outState.putString(KEY_CURRENT_URL, it) }
-        webView?.saveState(outState)
+        val webView = webView ?: return
+        webView.url?.let { outState.putString(KEY_CURRENT_URL, it) }
+        val webViewState = Bundle()
+        webView.saveState(webViewState)
+        val size = webViewState.parceledSize()
+        // A too large saved state crashes the app with TransactionTooLargeException when it goes to the background
+        if (size <= MAX_SAVED_WEBVIEW_STATE_BYTES) {
+            outState.putAll(webViewState)
+        } else {
+            Log.d(TAG, "Not saving web view state of $size bytes")
+        }
     }
 
     override fun onCreateMenu(menu: Menu, inflater: MenuInflater) {
@@ -533,6 +543,7 @@ abstract class AbstractWebViewFragment :
         private val TAG = AbstractWebViewFragment::class.java.simpleName
 
         private const val SNACKBAR_TAG_WEBVIEW_PERMISSIONS = "webviewPermissions"
+        private const val MAX_SAVED_WEBVIEW_STATE_BYTES = 100 * 1024
 
         private val PERMISSION_REQUEST_MAPPING = mapOf(
             PermissionRequest.RESOURCE_AUDIO_CAPTURE to listOf(
@@ -599,5 +610,15 @@ abstract class AbstractWebViewFragment :
                 .build()
             parent.createShortcut(newInfo)
         }
+    }
+}
+
+private fun Bundle.parceledSize(): Int {
+    val parcel = Parcel.obtain()
+    return try {
+        parcel.writeBundle(this)
+        parcel.dataSize()
+    } finally {
+        parcel.recycle()
     }
 }
