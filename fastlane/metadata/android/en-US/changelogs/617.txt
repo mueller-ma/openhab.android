@@ -1,0 +1,5 @@
+## What's Changed
+* Show new cloud notifications in the app while it is open by @mueller-ma in https://github.com/openhab/openhab-android/pull/4084
+
+
+**Full Changelog**: https://github.com/openhab/openhab-android/compare/3.22.16-beta...3.22.17-beta
