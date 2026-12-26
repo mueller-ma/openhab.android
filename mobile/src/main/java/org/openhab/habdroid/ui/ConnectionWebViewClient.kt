@@ -13,7 +13,6 @@
 
 package org.openhab.habdroid.ui
 
-import android.graphics.Color
 import android.net.http.SslCertificate
 import android.net.http.SslError
 import android.security.KeyChain
@@ -100,10 +99,10 @@ open class ConnectionWebViewClient(val connection: Connection) : WebViewClient()
                 else -> context.getString(R.string.webview_ssl)
             }
 
-            val html = "<html><body><p>$errorMessage</p><p>${error.certificate}</p></body></html>"
+            // The WebView has a transparent background, so let it choose a text color that fits to the app theme
+            val html = "<html style='color-scheme: dark light'>" +
+                "<body><p>$errorMessage</p><p>${error.certificate}</p></body></html>"
             val encodedHtml = Base64.encodeToString(html.toByteArray(), Base64.NO_PADDING)
-            // The page has no styling, so its black text is unreadable on a dark background
-            view.setBackgroundColor(Color.WHITE)
             view.loadData(encodedHtml, "text/html; charset=UTF-8", "base64")
         }
     }
