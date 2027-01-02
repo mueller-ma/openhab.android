@@ -17,6 +17,7 @@ import android.graphics.BitmapFactory
 import android.util.Base64
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -58,7 +59,6 @@ import androidx.core.graphics.toColorInt
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScope
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.ButtonGroup
 import androidx.wear.compose.material3.ButtonGroupDefaults
 import androidx.wear.compose.material3.Card
 import androidx.wear.compose.material3.CardDefaults
@@ -460,9 +460,17 @@ private fun WidgetRowScope.ButtonGridHeader() {
 
 @Composable
 private fun WidgetRowScope.ButtonGridRow(gridRow: GridRow) {
-    ButtonGroup(
-        modifier = Modifier.listContent(ButtonGroupDefaults.minimumVerticalListContentPadding),
-        transformation = transformation
+    // Not a ButtonGroup, as it rounds up the width of the buttons. The last button would then exceed the bounds of the
+    // group and be cut off by the transformation.
+    Row(
+        modifier = Modifier
+            .listContent(ButtonGroupDefaults.minimumVerticalListContentPadding)
+            .padding(ButtonGroupDefaults.fullWidthPaddings())
+            .graphicsLayer {
+                with(transformation) { applyContainerTransformation() }
+            },
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.Spacing),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         // Keep the buttons in their columns, e.g. for arrow keys of a remote control
         gridRow.columns.forEach { column ->
