@@ -16,7 +16,6 @@ package org.openhab.habdroid.wear.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,15 +39,17 @@ import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.FailureConfirmationDialog
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.OpenOnPhoneDialog
 import androidx.wear.compose.material3.OpenOnPhoneDialogDefaults
 import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeText
 import androidx.wear.compose.material3.confirmationDialogCurvedText
+import androidx.wear.compose.material3.lazy.TransformationSpec
+import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.openOnPhoneDialogCurvedText
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -79,16 +80,17 @@ private fun MessageScreen(
     title: String,
     message: String,
     edgeButton: (@Composable () -> Unit)? = null,
-    buttons: TransformingLazyColumnScope.() -> Unit = {}
+    buttons: TransformingLazyColumnScope.(TransformationSpec) -> Unit = {}
 ) {
     val listState = rememberTransformingLazyColumnState()
+    val transformationSpec = rememberTransformationSpec()
     val content: @Composable (PaddingValues) -> Unit = { contentPadding ->
         TransformingLazyColumn(
             state = listState,
             contentPadding = contentPadding
         ) {
             item {
-                ListHeader {
+                TransformingListHeader(transformationSpec) {
                     Text(
                         text = title,
                         textAlign = TextAlign.Center
@@ -96,14 +98,13 @@ private fun MessageScreen(
                 }
             }
             item {
-                Text(
+                TransformingListText(
                     text = message,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.fillMaxWidth()
+                    transformationSpec = transformationSpec,
+                    style = MaterialTheme.typography.bodySmall
                 )
             }
-            buttons()
+            buttons(transformationSpec)
         }
     }
     if (edgeButton != null) {
@@ -132,12 +133,16 @@ fun SetupScreen(onOpenSetupOnPhone: () -> Unit, onEnableDemoMode: () -> Unit) {
                 Text(stringResource(R.string.setup_open_on_phone))
             }
         }
-    ) {
+    ) { transformationSpec ->
         item {
             FilledTonalButton(
                 onClick = onEnableDemoMode,
                 label = { Text(stringResource(R.string.setup_demo)) },
-                modifier = Modifier.fillMaxWidth()
+                modifier = listItemModifier(
+                    transformationSpec,
+                    ButtonDefaults.minimumVerticalListContentPadding
+                ),
+                transformation = SurfaceTransformation(transformationSpec)
             )
         }
     }
@@ -195,7 +200,7 @@ fun ErrorScreen(error: ConnectionError, url: String?, onRetry: () -> Unit, onGoT
                 )
             }
         }
-    ) {
+    ) { transformationSpec ->
         if (onGoToSettings != null) {
             item {
                 FilledTonalButton(
@@ -207,7 +212,11 @@ fun ErrorScreen(error: ConnectionError, url: String?, onRetry: () -> Unit, onGoT
                             contentDescription = null
                         )
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = listItemModifier(
+                        transformationSpec,
+                        ButtonDefaults.minimumVerticalListContentPadding
+                    ),
+                    transformation = SurfaceTransformation(transformationSpec)
                 )
             }
         }
@@ -243,11 +252,12 @@ fun SettingsScreen(
     val settings by settingsFlow.collectAsStateWithLifecycle()
     var openOnPhoneResult by remember { mutableStateOf<Boolean?>(null) }
     val listState = rememberTransformingLazyColumnState()
+    val transformationSpec = rememberTransformationSpec()
 
     ScreenScaffold(scrollState = listState) { contentPadding ->
         TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
             item {
-                ListHeader { Text(stringResource(R.string.settings)) }
+                TransformingListHeader(transformationSpec) { Text(stringResource(R.string.settings)) }
             }
             item {
                 val connection = (state as? SitemapViewModel.State.Ready)?.connection
@@ -264,7 +274,11 @@ fun SettingsScreen(
                     label = { Text(stringResource(R.string.settings_connection)) },
                     secondaryLabel = { Text(summary) },
                     colors = ButtonDefaults.filledTonalButtonColors(),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = listItemModifier(
+                        transformationSpec,
+                        ButtonDefaults.minimumVerticalListContentPadding
+                    ),
+                    transformation = SurfaceTransformation(transformationSpec)
                 )
             }
             item {
@@ -274,7 +288,11 @@ fun SettingsScreen(
                     checked = isDemo,
                     onCheckedChange = onSetDemoMode,
                     label = { Text(stringResource(R.string.settings_demo_mode)) },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = listItemModifier(
+                        transformationSpec,
+                        ButtonDefaults.minimumVerticalListContentPadding
+                    ),
+                    transformation = SurfaceTransformation(transformationSpec)
                 )
             }
             item {
@@ -285,7 +303,11 @@ fun SettingsScreen(
                         }
                     },
                     label = { Text(stringResource(R.string.settings_edit_on_phone)) },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = listItemModifier(
+                        transformationSpec,
+                        ButtonDefaults.minimumVerticalListContentPadding
+                    ),
+                    transformation = SurfaceTransformation(transformationSpec)
                 )
             }
         }

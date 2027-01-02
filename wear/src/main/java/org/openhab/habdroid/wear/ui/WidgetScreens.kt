@@ -44,9 +44,9 @@ import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.CompactButtonDefaults
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.RadioButton
 import androidx.wear.compose.material3.ScreenScaffold
@@ -58,7 +58,6 @@ import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.TransformationSpec
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
-import androidx.wear.compose.material3.lazy.transformedHeight
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
@@ -96,9 +95,10 @@ fun SelectionScreen(widget: Widget, onSelect: (String) -> Unit) {
                     onSelect = { onSelect(mapping.value) },
                     label = { Text(mapping.label) },
                     transformation = SurfaceTransformation(transformationSpec),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .transformedHeight(this, transformationSpec)
+                    modifier = listItemModifier(
+                        transformationSpec,
+                        ButtonDefaults.minimumVerticalListContentPadding
+                    )
                 )
             }
         }
@@ -224,17 +224,16 @@ fun ColorScreen(widget: Widget, onCommand: (String) -> Unit) {
                     onCheckedChange = { checked -> onCommand(if (checked) "ON" else "OFF") },
                     label = { Text(stringResource(R.string.color_power)) },
                     transformation = SurfaceTransformation(transformationSpec),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .transformedHeight(this, transformationSpec)
+                    modifier = listItemModifier(
+                        transformationSpec,
+                        ButtonDefaults.minimumVerticalListContentPadding
+                    )
                 )
             }
             item {
                 val colors = SliderDefaults.sliderColors()
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .transformedHeight(this, transformationSpec)
+                    modifier = listItemModifier(transformationSpec, CardDefaults.minimumVerticalListContentPadding)
                         .graphicsLayer {
                             with(transformationSpec) {
                                 applyContainerTransformation(scrollProgress)
@@ -285,9 +284,10 @@ fun ColorScreen(widget: Widget, onCommand: (String) -> Unit) {
                     },
                     label = { Text(stringResource(labelRes)) },
                     transformation = SurfaceTransformation(transformationSpec),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .transformedHeight(this, transformationSpec)
+                    modifier = listItemModifier(
+                        transformationSpec,
+                        ButtonDefaults.minimumVerticalListContentPadding
+                    )
                 )
             }
             item {
@@ -307,9 +307,10 @@ fun ColorScreen(widget: Widget, onCommand: (String) -> Unit) {
                     },
                     label = { Text(stringResource(R.string.color_white)) },
                     transformation = SurfaceTransformation(transformationSpec),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .transformedHeight(this, transformationSpec)
+                    modifier = listItemModifier(
+                        transformationSpec,
+                        ButtonDefaults.minimumVerticalListContentPadding
+                    )
                 )
             }
         }
@@ -376,10 +377,7 @@ private fun TransformingLazyColumnItemScope.WidgetScreenHeader(
     showState: Boolean = true,
     transformationSpec: TransformationSpec
 ) {
-    ListHeader(
-        modifier = Modifier.transformedHeight(this, transformationSpec),
-        transformation = SurfaceTransformation(transformationSpec)
-    ) {
+    TransformingListHeader(transformationSpec) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -413,9 +411,7 @@ private fun TransformingLazyColumnItemScope.ButtonRow(
 ) {
     Button(
         onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .transformedHeight(this, transformationSpec),
+        modifier = listItemModifier(transformationSpec, ButtonDefaults.minimumVerticalListContentPadding),
         transformation = SurfaceTransformation(transformationSpec),
         icon = iconResId?.let {
             {

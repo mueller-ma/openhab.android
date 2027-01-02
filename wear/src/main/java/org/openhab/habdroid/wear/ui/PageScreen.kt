@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -31,17 +30,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.CircularProgressIndicator
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
-import androidx.wear.compose.material3.lazy.transformedHeight
 import org.openhab.habdroid.model.Sitemap
 import org.openhab.habdroid.wear.R
 
@@ -112,10 +110,7 @@ fun PageScreen(
                 contentPadding = contentPadding
             ) {
                 item {
-                    ListHeader(
-                        modifier = Modifier.transformedHeight(this, transformationSpec),
-                        transformation = SurfaceTransformation(transformationSpec)
-                    ) {
+                    TransformingListHeader(transformationSpec) {
                         PageHeader(
                             page = page,
                             sitemap = sitemap
@@ -126,9 +121,9 @@ fun PageScreen(
                 val rows = buildWidgetRows(widgets)
                 if (rows.isEmpty()) {
                     item {
-                        Text(
+                        TransformingListText(
                             text = stringResource(R.string.page_empty),
-                            textAlign = TextAlign.Center
+                            transformationSpec = transformationSpec
                         )
                     }
                 }
@@ -155,9 +150,10 @@ fun PageScreen(
                                     contentDescription = null
                                 )
                             },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .transformedHeight(this, transformationSpec),
+                            modifier = listItemModifier(
+                                transformationSpec,
+                                ButtonDefaults.minimumVerticalListContentPadding
+                            ),
                             transformation = SurfaceTransformation(transformationSpec)
                         )
                     }

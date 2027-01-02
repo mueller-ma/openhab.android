@@ -76,7 +76,6 @@ import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TitleCard
 import androidx.wear.compose.material3.lazy.TransformationSpec
-import androidx.wear.compose.material3.lazy.transformedHeight
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
@@ -142,13 +141,8 @@ data class WidgetRowScope(
 
     fun Modifier.listContent(minContentPadding: Dp) = listContent(minContentPadding, minContentPadding)
 
-    fun Modifier.listContent(minTopContentPadding: Dp, minBottomContentPadding: Dp) = fillMaxWidth()
-        .transformedHeight(itemScope, transformationSpec)
-        .then(
-            with(itemScope) {
-                Modifier.minimumVerticalContentPadding(top = minTopContentPadding, bottom = minBottomContentPadding)
-            }
-        )
+    fun Modifier.listContent(minTopContentPadding: Dp, minBottomContentPadding: Dp) =
+        then(itemScope.listItemModifier(transformationSpec, minTopContentPadding, minBottomContentPadding))
 }
 
 /**

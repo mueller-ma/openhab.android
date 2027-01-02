@@ -17,10 +17,8 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,16 +30,20 @@ import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.CircularProgressIndicator
-import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceService
 import kotlinx.coroutines.launch
 import org.json.JSONException
 import org.openhab.habdroid.util.HttpClient
 import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.ui.TransformingListHeader
+import org.openhab.habdroid.wear.ui.TransformingListText
 import org.openhab.habdroid.wear.ui.WearTheme
+import org.openhab.habdroid.wear.ui.listItemModifier
 import org.openhab.habdroid.wear.util.loadItemNames
 import org.openhab.habdroid.wear.wearApplication
 
@@ -96,6 +98,7 @@ class ComplicationConfigActivity : ComponentActivity() {
     @Composable
     private fun Content(state: State, onSelect: (String) -> Unit) {
         val listState = rememberTransformingLazyColumnState()
+        val transformationSpec = rememberTransformationSpec()
         ScreenScaffold(
             scrollState = listState
         ) { contentPadding ->
@@ -104,7 +107,7 @@ class ComplicationConfigActivity : ComponentActivity() {
                 contentPadding = contentPadding
             ) {
                 item {
-                    ListHeader {
+                    TransformingListHeader(transformationSpec) {
                         Text(
                             text = stringResource(R.string.complication_choose_item),
                             textAlign = TextAlign.Center
@@ -118,9 +121,9 @@ class ComplicationConfigActivity : ComponentActivity() {
                     }
 
                     is State.Failed -> item {
-                        Text(
+                        TransformingListText(
                             text = stringResource(R.string.tile_not_connected),
-                            textAlign = TextAlign.Center,
+                            transformationSpec = transformationSpec,
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -143,7 +146,11 @@ class ComplicationConfigActivity : ComponentActivity() {
                                     overflow = TextOverflow.Ellipsis
                                 )
                             },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = listItemModifier(
+                                transformationSpec,
+                                ButtonDefaults.minimumVerticalListContentPadding
+                            ),
+                            transformation = SurfaceTransformation(transformationSpec)
                         )
                     }
                 }
